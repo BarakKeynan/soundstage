@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SoundStage Live – דמו</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#0d0f12;--panel:#161a1f;--line:#262c34;--cream:#f1e8d4;--mute:#8d94a0;--teal:#3fd0b4;--red:#ff5a3c;--r:12px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--cream);font-family:Heebo,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.mono{font-family:'JetBrains Mono',monospace}
+.btn{border:1px solid var(--line);background:var(--panel);padding:.6rem 1rem;border-radius:var(--r);font-weight:600}
+.btn:hover{border-color:var(--mute)}.btn.go{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+.btn.on{background:var(--teal);color:var(--ink);border-color:var(--teal)}.btn.off{background:var(--red);border-color:var(--red);color:#fff}
+input,select,textarea{background:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:.6rem .8rem;width:100%}
+label{display:block;font-size:.8rem;color:var(--mute);margin:.8rem 0 .3rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:1.2rem}
+.muted{color:var(--mute)}
+/* landing */
+.hero{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;gap:3rem;align-items:center;max-width:1200px;margin:auto;padding:2rem}
+.hero h1{font-size:clamp(2.4rem,6vw,4.8rem);font-weight:900;line-height:1.04;margin:0 0 1.2rem;letter-spacing:-.02em}
+.hero p{color:var(--mute);font-size:1.12rem;max-width:34rem;line-height:1.7}
+.row{display:flex;align-items:center;gap:.8rem;padding:.7rem 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.bar{flex:1;height:8px;background:var(--ink);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--cream) 80%,var(--red));transition:width .15s}
+/* app shell */
+.shell{display:flex;min-height:100vh}
+nav{width:230px;border-inline-end:1px solid var(--line);padding:1rem;display:flex;flex-direction:column;gap:4px;flex-shrink:0;position:sticky;top:0;height:100vh}
+nav b{font-size:1.2rem;font-weight:900;margin-bottom:1rem}
+nav button{background:none;border:0;text-align:start;padding:.65rem .8rem;border-radius:10px;color:var(--mute);font-weight:600}
+nav button.act{background:var(--panel);color:var(--cream);box-shadow:inset 3px 0 0 var(--teal)}
+main{flex:1;padding:1.5rem;min-width:0;max-width:1100px}
+h2{margin:0 0 .3rem;font-size:1.9rem;font-weight:900}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.pill{padding:.2rem .65rem;border:1px solid var(--line);border-radius:99px;font-size:.78rem}
+/* stage */
+.stage{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:1rem}
+.stage.full{position:fixed;inset:0;z-index:50;background:var(--ink);padding:8px 8px 70px;margin:0;grid-auto-rows:1fr}
+.tile{position:relative;aspect-ratio:16/9;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:var(--panel);transition:border-color .12s}
+.full .tile{aspect-ratio:auto;min-height:0}
+.tile.talk{border-color:var(--teal)}
+.tile .av{position:absolute;inset:0;display:grid;place-items:center}
+.tile .av span{width:clamp(70px,28%,150px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:2.6rem;font-weight:900;color:var(--ink);transition:transform .15s}
+.tile .info{position:absolute;inset:auto 8px 8px;background:#0d0f12cc;border-radius:10px;padding:.5rem .7rem;backdrop-filter:blur(8px)}
+.nm{font-weight:800}.sub{font-size:.78rem;color:var(--mute)}
+.ms{position:absolute;top:8px;inset-inline-start:8px;font-size:.72rem;background:#0d0f12cc;border-radius:8px;padding:.15rem .5rem}
+.dock{display:none;position:fixed;inset-inline:0;bottom:0;z-index:60;justify-content:center;gap:.6rem;padding:.8rem;padding-bottom:calc(.8rem + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line);flex-wrap:wrap}
+.dock.show{display:flex}
+/* click */
+.beats{display:flex;gap:8px;margin:1rem 0}.beats b{flex:1;height:54px;border-radius:12px;background:var(--ink);border:1px solid var(--line);transition:background .06s}
+.beats b.a{background:var(--teal)}.beats b.a.f{background:var(--cream)}
+.big{font-size:5rem;font-weight:900;text-align:center;line-height:1}
+/* chat */
+.msgs{height:46vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:.5rem}
+.msg{max-width:75%;padding:.7rem 1rem;border-radius:14px;background:var(--ink);border:1px solid var(--line)}
+.msg.me{align-self:flex-end;background:var(--cream);color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:1rem 0}
+.toast{position:fixed;inset-inline-start:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:80;background:var(--panel);border:1px solid var(--teal);padding:.7rem 1rem;border-radius:12px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.modal{position:fixed;inset:0;background:#000a;z-index:90;display:none;place-items:center;padding:1rem}.modal.show{display:grid}
+.modal .card{width:100%;max-width:420px}
+[hidden]{display:none!important}
+@media(max-width:800px){.hero{grid-template-columns:1fr}.shell{flex-direction:column}nav{width:auto;height:auto;position:static;flex-direction:row;overflow-x:auto;border:0;border-bottom:1px solid var(--line)}nav b{display:none}nav button{white-space:nowrap}.big{font-size:3.5rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+<section id="landing" class="hero">
+  <div>
+    <h1>החזרה מתחילה כשכולם שומעים את אותו קליק.</h1>
+    <p>חדר חזרות לנגנים, להקות, מורים ותלמידים וזמרים עם פלייבק. כל המצלמות על המסך, קליק אחד משותף לכולם, וחיבור ישיר ללייבלים וציידי כישרונות.</p>
+    <div style="display:flex;gap:10px;margin-top:1.6rem;flex-wrap:wrap">
+      <button class="btn go" onclick="enter('rehearsal')">כניסה מהירה לדמו</button>
+      <button class="btn" onclick="openAuth()">פתיחת חשבון</button>
+    </div>
+  </div>
+  <div class="card" aria-hidden="true" id="vu"></div>
+</section>
+
+<div id="app" class="shell" hidden>
+  <nav id="nav"></nav>
+  <main id="view"></main>
+</div>
+
+<div class="dock" id="dock">
+  <button class="btn on" id="dMic" onclick="togMic()">מיקרופון פעיל</button>
+  <button class="btn" onclick="addGuest()">נגן מצטרף בלינק</button>
+  <button class="btn" onclick="toggleClickFromDock()" id="dClick">קליק</button>
+  <button class="btn go" onclick="goFull(false)">יציאה ממסך מלא</button>
+</div>
+
+<div class="modal" id="auth"><div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:1.4rem">פתיחת חשבון</h2><button class="btn" onclick="closeAuth()">סגירה</button></div>
+  <label>שם במה</label><input id="aName" value="אלון כרמלי">
+  <label>תפקיד</label><select id="aRole"><option>נגן</option><option>מנהל להקה</option><option>זמר עם פלייבק</option><option>מורה</option><option>תלמיד</option></select>
+  <label>אימייל</label><input type="email" placeholder="you@example.com">
+  <button class="btn go" style="width:100%;margin-top:1.2rem" onclick="signup()">יצירת חשבון</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const COLORS=['#f1c27a','#c9a7ff','#7fe0c4','#ff9f8a','#8ec5ff','#ffd36e'];
+let me={name:'אלון כרמלי',role:'מנהל להקה',instrument:'גיטרה חשמלית',genre:'רוק אלטרנטיבי',card:'Focusrite Scarlett 4i4',open:true};
+let people=[
+ {n:'נועה ברק',i:'שירה + פלייבק',ms:11},{n:'עידו לוי',i:'בס חשמלי',ms:14},{n:'תומר שגיא',i:'תופים',ms:12}];
+let micOn=true,tab='profile',fullOn=false;
+const guests=[{n:'שירה מזרחי',i:'סקסופון טנור',ms:18},{n:'דן אברהמי',i:'קלידים',ms:16},{n:'מאיה אלון',i:'שירה',ms:21}];
+const NAV=[['profile','הפרופיל שלי'],['rehearsal','חדר חזרות'],['click','קליק ו-MIDI'],['band','דף להקה'],['chat','צ׳אט להקה'],['industry','תעשייה ולייבלים'],['board','לוח מודעות']];
+let chat=[
+ {s:'נועה ברק',t:'העליתי פלייבק מעודכן ל״אורות של חצות״, 124 BPM עם ספירה של שתי תיבות.'},
+ {s:'תומר שגיא',t:'מעולה. אני שולח התחלה לכולם ברגע שנכנסים.'}];
+let posts=[
+ {c:'מחפשים נגן',t:'להקת אינדי מתל אביב מחפשת קלידן/ית עם אוריינטציה אלקטרונית',a:'הרכב ״קו החוף״',l:'תל אביב / אונליין',d:'אלבום בכורה, חזרה שבועית אונליין. חובה כרטיס קול וחיבור יציב.'},
+ {c:'מורה / תלמיד',t:'שיעורי גיטרה חשמלית והפקה, אונליין עם אודיו חי',a:'יובל דגן',l:'כל הארץ',d:'טכניקה, תיאוריה ואלתור בזמן אמת דרך חדר החזרות.'},
+ {c:'נגן מחפש הרכב',t:'מתופף מנוסה (אקוסטי + Roland TD-27) מחפש הרכב פעיל',a:'רועי מזרחי',l:'חיפה והצפון',d:'קורא תווים, עובד עם קליק ו-MIDI, זמין לחזרות ערב.'},
+ {c:'החלפות / ציוד',t:'להחלפה: כרטיס קול Apollo Twin X תמורת סינתיסייזר אנלוגי',a:'דניאל כהן',l:'רמת גן',d:'במצב חדש כולל פלאגינים. פתוח להצעות.'}];
+let bf='הכל';
+const IND=[
+ {id:1,n:'נמל הלילה',t:'להקה',g:'אינדי רוק / דרים פופ',c:'תל אביב',v:1,m:96,b:'גיטרות אווירתיות, ביטים אלקטרוניים וטקסטים בעברית. שני סינגלים ברדיו.',s:'לייבל להפצה ובוקינג',tr:['גלים של כסף 3:42','תחנה אחרונה 4:10']},
+ {id:2,n:'מאיה אלון',t:'זמרת',g:'R&B / ניאו-סול',c:'ירושלים',v:1,m:93,b:'זמרת, כותבת ומפיקה. מופיעה עם לופר ופלייבקים חיים.',s:'החתמה בלייבל או סוכנות',tr:['שקט בעיר 3:18','לילה לבן, סשן חי 4:05']},
+ {id:3,n:'אקווריום',t:'להקה',g:'ג׳אז-פיוז׳ן',c:'חיפה',v:0,m:89,b:'טריו של בס, תופים וקלידים אנלוגיים. מתאים לפסטיבלים ולאירועי בוטיק.',s:'סוכן הופעות',tr:['כביש החוף 02:00 5:12']},
+ {id:4,n:'אורי בר-און',t:'מפיק',g:'פופ / רוק / אלקטרוני',c:'הרצליה',v:1,m:91,b:'הקלטות מרחוק בזמן אמת באיכות 24-bit ליווי אמנים בסיבובי הופעות.',s:'אמנים ולייבלים להפקות',tr:['Showreel 2026 2:45']}];
+let invited=new Set(),indF='הכל';
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2800)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+/* landing VU */
+$('#vu').innerHTML=['גיטרה','בס','תופים','שירה'].map((n,i)=>`<div class="row"><span style="width:60px">${n}</span><div class="bar"><i></i></div><span class="mono" style="color:var(--teal)">${11+i*2}ms</span></div>`).join('');
+setInterval(()=>{document.querySelectorAll('#vu i,.lv').forEach(e=>{if(e.closest('[hidden]'))return;e.style.width=(20+Math.random()*72)+'%'})},170);
+
+function openAuth(){$('#auth').classList.add('show')}function closeAuth(){$('#auth').classList.remove('show')}
+function signup(){me.name=$('#aName').value||me.name;me.role=$('#aRole').value;closeAuth();enter('profile');toast('ברוך הבא, '+me.name)}
+function enter(t){$('#landing').hidden=true;$('#app').hidden=false;go(t)}
+function go(t){tab=t;
+  $('#nav').innerHTML='<b>SoundStage</b>'+NAV.map(([k,l])=>`<button class="${k===t?'act':''}" onclick="go('${k}')">${l}</button>`).join('')+'<button style="margin-top:auto" onclick="location.reload()">חזרה לדף הנחיתה</button>';
+  render();window.scrollTo(0,0)}
+
+function tiles(){
+  const all=[{n:me.name+' (את/ה)',i:me.instrument,ms:9,me:1},...people];
+  return all.map((p,k)=>`<div class="tile" data-k="${k}"><div class="av" style="background:radial-gradient(circle at 30% 20%,${COLORS[k%6]}22,transparent 70%)"><span style="background:${COLORS[k%6]}">${p.n[0]}</span></div>
+  <div class="ms mono">${p.ms}ms</div>
+  <div class="info"><div class="nm">${esc(p.n)}</div><div class="sub">${esc(p.i)}</div><div class="bar" style="margin-top:6px"><i class="lv"></i></div></div></div>`).join('')}
+
+function render(){const v=$('#view');
+ if(tab==='profile')v.innerHTML=`<h2>הפרופיל שלי</h2><p class="muted">מה שיוצג בחדר החזרות ובפורטל התעשייה.</p>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+ <div class="card"><label>שם במה</label><input value="${esc(me.name)}" oninput="me.name=this.value">
+ <label>תפקיד</label><select onchange="me.role=this.value">${['נגן','מנהל להקה','זמר עם פלייבק','מורה','תלמיד'].map(r=>`<option ${r===me.role?'selected':''}>${r}</option>`).join('')}</select>
+ <label>כלי עיקרי</label><input value="${esc(me.instrument)}" oninput="me.instrument=this.value">
+ <label>ז׳אנר</label><input value="${esc(me.genre)}" oninput="me.genre=this.value">
+ <label>כרטיס קול</label><select><option>Focusrite Scarlett 4i4</option><option>Audient EVO 4</option><option>מיקרופון מובנה</option></select>
+ <label>מצלמה</label><select><option>Logitech Brio 4K</option><option>OBS Virtual Camera</option></select>
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1.2rem"><span>חשיפה ללייבלים וסוכנים</span><button class="btn ${me.open?'on':''}" onclick="me.open=!me.open;render()">${me.open?'פעיל':'כבוי'}</button></div>
+ <button class="btn go" style="width:100%;margin-top:1rem" onclick="toast('הפרופיל נשמר');go('rehearsal')">שמירה והמשך לחדר החזרות</button></div>
+ <div class="card"><div class="muted" style="font-size:.8rem">כך אחרים רואים אותך</div>
+ <div style="display:flex;gap:14px;align-items:center;margin:1rem 0"><div style="width:68px;height:68px;border-radius:18px;background:${COLORS[0]};color:var(--ink);display:grid;place-items:center;font-size:2rem;font-weight:900">${esc(me.name[0]||'?')}</div><div><div class="nm" style="font-size:1.3rem">${esc(me.name)}</div><span class="pill">${esc(me.role)}</span></div></div>
+ <div class="row"><span class="muted">כלי</span><b>${esc(me.instrument)}</b></div><div class="row"><span class="muted">ז׳אנר</span><b>${esc(me.genre)}</b></div>
+ <div class="row"><span class="muted">תעשייה</span><b style="color:${me.open?'var(--teal)':'var(--mute)'}">${me.open?'פתוח להצעות':'פרופיל פרטי'}</b></div></div></div>`;
+ if(tab==='rehearsal')v.innerHTML=`<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><h2>חדר חזרות</h2><span class="pill">${people.length+1} מחוברים</span> <span class="pill mono">RTT 12ms</span></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="toast('הלינק הועתק: soundstage.live/room/4021')">העתק לינק הזמנה</button><button class="btn" onclick="addGuest()">הדמיית נגן מצטרף</button><button class="btn go" onclick="goFull(true)">מצב חזרה: מסך מלא</button></div></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:1rem"><div class="card"><label style="margin-top:0">כרטיס קול</label><select><option>Focusrite Scarlett 4i4</option><option>Audient EVO 4</option></select></div>
+ <div class="card"><label style="margin-top:0">מצלמה</label><select><option>Logitech Brio 4K</option><option>OBS Virtual Camera</option></select></div>
+ <div class="card"><label style="margin-top:0">פלייבק לזמר/ת</label><div style="display:flex;gap:8px"><button class="btn" id="pb" onclick="togPb()" style="flex:1">נגן ״אורות של חצות״</button></div></div></div>
+ <div class="stage" id="stage">${tiles()}</div>`;
+ if(tab==='click')v.innerHTML=`<h2>קליק ו-MIDI</h2><p class="muted">בגרסה האמיתית כל הנגנים שומעים את אותו קליק, מסונכרן לשעון אחד.</p>
+ <div class="grid g2"><div class="card"><div class="beats" id="beats"></div><div class="big mono" id="bpmv">${ck.bpm}</div>
+ <input type="range" min="40" max="240" value="${ck.bpm}" oninput="ck.bpm=+this.value;$('#bpmv').textContent=ck.bpm;ckRestart()">
+ <div class="grid" style="grid-template-columns:1fr 1fr"><div><label>משקל</label><select onchange="ck.sig=+this.value;ckRestart();beatsUI()">${[2,3,4,5,6,7].map(n=>`<option ${n===ck.sig?'selected':''} value="${n}">${n} פעימות</option>`).join('')}</select></div>
+ <div><label>שברים</label><select onchange="ck.sub=+this.value;ckRestart()"><option value="1">רבעים</option><option value="2">שמיניות</option><option value="3">טריולות</option><option value="4">שש-עשריות</option></select></div></div>
+ <div style="display:flex;gap:8px;margin-top:1.2rem"><button class="btn ${ck.on?'off':'go'}" style="flex:1" id="ckb" onclick="ckToggle()">${ck.on?'עצור':'הפעל לכולם'}</button><button class="btn" onclick="tap()">TAP</button></div></div>
+ <div class="card"><b>סנכרון MIDI</b><div class="grid" style="margin-top:1rem"><button class="btn ${ck.m==='m'?'on':''}" style="text-align:start" onclick="ck.m='m';render();toast('הקליק שלך שולט בשאר החדר')">שליחת שליטה<div class="sub" style="color:inherit;opacity:.8">הקצב שלי קובע, ו-Start/Stop/Clock נשלחים לכולם</div></button>
+ <button class="btn ${ck.m==='s'?'on':''}" style="text-align:start" onclick="ck.m='s';render();toast('ממתין לשעון MIDI ממחשב אחר')">קבלה ממחשב אחר<div class="sub" style="color:inherit;opacity:.8">הקליק מסתנכרן ל-DAW או למתופף עם מודול</div></button></div>
+ <label>התקן MIDI</label><select><option>IAC Driver</option><option>Roland TD-27</option></select></div></div>`,beatsUI();
+ if(tab==='band')v.innerHTML=`<h2>התדר הכחול</h2><p class="muted">הרכב רוק-אלקטרוני ישראלי עם כלים חיים וסינתיסייזרים אנלוגיים.</p>
+ <div class="grid g2"><div class="card"><b>הרכב</b>${[{n:me.name,i:me.instrument},...people].map((p,k)=>`<div class="row"><div style="width:42px;height:42px;border-radius:12px;background:${COLORS[k%6]};color:var(--ink);display:grid;place-items:center;font-weight:900">${esc(p.n[0])}</div><div style="flex:1"><div class="nm">${esc(p.n)}</div><div class="sub">${esc(p.i)}</div></div></div>`).join('')}</div>
+ <div class="card"><b>סט-ליסט לחזרה</b>${[['אורות של חצות','124 BPM · Am'],['קו האופק','110 BPM · Em'],['תדר גבוה','132 BPM · Dm']].map(s=>`<div class="row"><span style="flex:1">${s[0]}</span><span class="mono" style="color:var(--teal)">${s[1]}</span></div>`).join('')}
+ <div class="row" style="margin-top:8px"><span class="muted">החזרה הבאה</span><b>חמישי 20:30</b></div><button class="btn go" style="width:100%;margin-top:1rem" onclick="go('rehearsal')">התחלת חזרה</button></div></div>`;
+ if(tab==='chat')v.innerHTML=`<h2>צ׳אט להקה</h2><div class="card"><div class="msgs" id="msgs">${chat.map(m=>`<div class="msg ${m.me?'me':''}"><div class="sub" style="color:inherit;opacity:.7">${esc(m.s)}</div>${esc(m.t)}</div>`).join('')}</div>
+ <form style="display:flex;gap:8px;margin-top:10px" onsubmit="sendChat(event)"><input id="ci" placeholder="כתיבת הודעה לחברי הלהקה"><button class="btn go">שליחה</button></form></div>`,$('#msgs').scrollTop=1e5;
+ if(tab==='industry'){const L=IND.filter(a=>indF==='הכל'||a.t===indF);
+ v.innerHTML=`<h2>תעשייה ולייבלים</h2><p class="muted">הרכבים ואמנים שבחרו להיחשף ללייבלים, סוכנים וציידי כישרונות.</p>
+ <div class="chips">${['הכל','להקה','זמרת','מפיק'].map(f=>`<button class="btn ${f===indF?'on':''}" onclick="indF='${f}';render()">${f}</button>`).join('')}</div>
+ <div class="grid g2">${L.map(a=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div><span class="nm" style="font-size:1.25rem">${a.n}</span>${a.v?' <span class="pill" style="color:var(--teal);border-color:var(--teal)">מאומת</span>':''}<div class="sub">${a.t} · ${a.g} · ${a.c}</div></div><span class="pill mono">${a.m}%</span></div>
+ <p style="line-height:1.6">${a.b}</p>${a.tr.map(t=>`<div class="row"><button class="btn" style="padding:.2rem .6rem" onclick="toast('מנגן: ${t}')">נגן</button><span class="mono" style="font-size:.85rem">${t}</span></div>`).join('')}
+ <div class="sub" style="margin:.8rem 0">מחפשים: ${a.s}</div>
+ <button class="btn ${invited.has(a.id)?'on':'go'}" style="width:100%" onclick="invite(${a.id})">${invited.has(a.id)?'הזמנה לאודישן נשלחה':'הזמנה לאודישן חי'}</button></div>`).join('')}</div>`}
+ if(tab==='board'){const L=posts.filter(p=>bf==='הכל'||p.c===bf);
+ v.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>לוח מודעות</h2><button class="btn go" onclick="newPost()">פרסום מודעה</button></div>
+ <div class="chips">${['הכל','מחפשים נגן','נגן מחפש הרכב','מורה / תלמיד','החלפות / ציוד'].map(f=>`<button class="btn ${f===bf?'on':''}" onclick="bf='${f}';render()">${f}</button>`).join('')}</div>
+ <div class="grid g2">${L.map(p=>`<div class="card"><span class="pill">${p.c}</span><h3 style="margin:.8rem 0 .4rem;line-height:1.3">${esc(p.t)}</h3><p class="muted" style="line-height:1.6">${esc(p.d)}</p>
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem"><span class="sub">${esc(p.a)} · ${esc(p.l)}</span><button class="btn" onclick="toast('ההודעה נשלחה אל ${esc(p.a)}')">שלח הודעה</button></div></div>`).join('')}</div>`}
+}
+function sendChat(e){e.preventDefault();const i=$('#ci');if(!i.value.trim())return;chat.push({s:me.name,t:i.value,me:1});render()}
+function invite(id){invited.add(id);toast('ההזמנה נשלחה');render()}
+function newPost(){const t=prompt?null:null;posts.unshift({c:'מחפשים נגן',t:'מחפשים בסיסט להרכב פאנק-רוק, חזרות אונליין',a:me.name,l:'אונליין',d:'חזרה שבועית והקלטות. מחפשים התחייבות ארוכת טווח.'});bf='הכל';render();toast('המודעה פורסמה')}
+function addGuest(){const g=guests[people.length%guests.length];if(people.some(p=>p.n===g.n)){toast('כולם כבר בחדר');return}people.push({...g});toast(g.n+' הצטרף/ה לחדר');if(tab==='rehearsal'||fullOn){const s=$('#stage');if(s)s.innerHTML=tiles()}}
+function goFull(on){fullOn=on;if(tab!=='rehearsal')go('rehearsal');const s=$('#stage');s.classList.toggle('full',on);$('#dock').classList.toggle('show',on);
+ try{on?document.documentElement.requestFullscreen():document.fullscreenElement&&document.exitFullscreen()}catch{}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&fullOn)goFull(false)});
+function togMic(){micOn=!micOn;const b=$('#dMic');b.textContent=micOn?'מיקרופון פעיל':'מושתק';b.className='btn '+(micOn?'on':'off')}
+let pbOn=false;function togPb(){pbOn=!pbOn;$('#pb').textContent=pbOn?'עצור פלייבק':'נגן ״אורות של חצות״';$('#pb').className='btn '+(pbOn?'on':'');toast(pbOn?'הפלייבק משודר לכל החדר':'הפלייבק נעצר')}
+function toggleClickFromDock(){ckToggle();$('#dClick').className='btn '+(ck.on?'on':'')}
+/* live meters */
+setInterval(()=>{document.querySelectorAll('.tile').forEach(t=>{const lv=Math.random();const k=+t.dataset.k;const mute=k===0&&!micOn;const i=t.querySelector('.lv');if(i)i.style.width=mute?'0':(15+lv*80)+'%';t.classList.toggle('talk',!mute&&lv>.7);const s=t.querySelector('.av span');if(s)s.style.transform=`scale(${1+(mute?0:lv*.12)})`})},170);
+
+/* real working click (Web Audio) */
+const ck={bpm:100,sig:4,sub:1,on:false,m:'m'};let ac,ckT,ckN=0,taps=[];
+function beatsUI(){const b=$('#beats');if(b)b.innerHTML=Array.from({length:ck.sig},()=>'<b></b>').join('')}
+function blip(acc,sub){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=acc?1320:sub?660:880;o.type=acc?'triangle':'sine';g.gain.setValueAtTime(acc?.4:sub?.12:.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.07)}
+function ckRestart(){if(ck.on){clearInterval(ckT);ckRun()}}
+function ckRun(){ckN=0;const per=ck.sig*ck.sub;const f=()=>{const n=ckN%per,main=n%ck.sub===0;blip(n===0,!main);if(main){document.querySelectorAll('#beats b').forEach((b,i)=>{b.className=i===n/ck.sub?'a'+(i?'':' f'):''})}ckN++};f();ckT=setInterval(f,60000/ck.bpm/ck.sub)}
+function ckToggle(){ck.on=!ck.on;if(ck.on){ckRun();toast('הקליק התחיל אצל כל הנגנים בחדר')}else{clearInterval(ckT);document.querySelectorAll('#beats b').forEach(b=>b.className='')}const b=$('#ckb');if(b){b.textContent=ck.on?'עצור':'הפעל לכולם';b.className='btn '+(ck.on?'off':'go')}}
+function tap(){const n=Date.now();taps=[...taps,n].filter(t=>n-t<3000);if(taps.length>1){ck.bpm=Math.min(240,Math.max(40,Math.round(60000/((taps.at(-1)-taps[0])/(taps.length-1)))));$('#bpmv').textContent=ck.bpm;ckRestart()}}
+</script></body></html>
